@@ -24,7 +24,7 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-zinc-100 px-4 py-6 text-zinc-900 sm:py-10">
-      <main className="mx-auto flex w-full max-w-2xl flex-col gap-4">
+      <main className="mx-auto flex w-full max-w-2xl flex-col gap-4 pb-24">
         <StationHeader
           station={selectedStation}
           updatedAt={arrivals?.updatedAt ?? null}
@@ -72,6 +72,22 @@ export default function Home() {
             : "현재는 목업 버전입니다. .env.local에 SUBWAY_API_KEY를 설정하면 실시간 도착정보로 전환됩니다."}
         </p>
       </main>
+
+      {selectedStation ? (
+        <button
+          type="button"
+          onClick={() => void refresh()}
+          disabled={loading}
+          className="fixed bottom-5 right-5 inline-flex h-14 w-14 items-center justify-center rounded-full bg-zinc-900 text-white shadow-lg transition hover:bg-zinc-700 disabled:cursor-not-allowed disabled:opacity-60"
+          aria-label="도착 정보 새로고침"
+          title="새로고침"
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24" className="h-6 w-6 fill-none stroke-current" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+            <path d="M21 3v6h-6" />
+          </svg>
+        </button>
+      ) : null}
     </div>
   );
 }
