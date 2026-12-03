@@ -6,7 +6,9 @@ interface StationHeaderProps {
   updatedAt: string | null;
   loading: boolean;
   source: "mock" | "live" | null;
+  isFavorite: boolean;
   onRefresh: () => void;
+  onToggleFavorite: () => void;
 }
 
 function formatUpdatedAt(value: string | null): string {
@@ -16,15 +18,36 @@ function formatUpdatedAt(value: string | null): string {
   return date.toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 }
 
-export function StationHeader({ station, updatedAt, loading, source, onRefresh }: StationHeaderProps) {
+export function StationHeader({
+  station,
+  updatedAt,
+  loading,
+  source,
+  isFavorite,
+  onRefresh,
+  onToggleFavorite,
+}: StationHeaderProps) {
   return (
     <header className="rounded-2xl bg-zinc-900 p-4 text-white shadow-sm">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-xs text-zinc-300">내 주변 지하철</p>
-          <h1 className="mt-1 text-xl font-bold tracking-tight">
-            {station ? station.name : "가까운 역 찾는 중"}
-          </h1>
+          <div className="mt-1 flex items-center gap-2">
+            <h1 className="text-xl font-bold tracking-tight">
+              {station ? station.name : "가까운 역 찾는 중"}
+            </h1>
+            {station ? (
+              <button
+                type="button"
+                onClick={onToggleFavorite}
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-zinc-700 text-lg transition hover:bg-zinc-800"
+                aria-label={isFavorite ? `${station.name} 즐겨찾기 해제` : `${station.name} 즐겨찾기 추가`}
+                title={isFavorite ? "즐겨찾기 해제" : "즐겨찾기 추가"}
+              >
+                <span aria-hidden="true">{isFavorite ? "★" : "☆"}</span>
+              </button>
+            ) : null}
+          </div>
           <p className="mt-1 text-sm text-zinc-300">
             {station
               ? station.distanceMeters < 0

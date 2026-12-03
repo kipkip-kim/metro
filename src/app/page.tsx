@@ -1,10 +1,12 @@
 "use client";
 
 import { ArrivalBoard } from "@/components/arrival-board";
+import { Favorites } from "@/components/favorites";
 import { NearbyStations } from "@/components/nearby-stations";
 import { StationHeader } from "@/components/station-header";
 import { StationSearch } from "@/components/station-search";
 import { StatusPanel } from "@/components/status-panel";
+import { useFavorites } from "@/hooks/use-favorites";
 import { useStationArrivals } from "@/hooks/use-station-arrivals";
 
 export default function Home() {
@@ -19,6 +21,7 @@ export default function Home() {
     selectStation,
     requestLocation,
   } = useStationArrivals();
+  const { favoriteIds, isFavorite, toggleFavorite, removeFavorite } = useFavorites();
 
   const loading = state === "locating" || state === "loading-arrivals";
 
@@ -30,7 +33,11 @@ export default function Home() {
           updatedAt={arrivals?.updatedAt ?? null}
           loading={loading}
           source={arrivals?.source ?? null}
+          isFavorite={selectedStation ? isFavorite(selectedStation.id) : false}
           onRefresh={() => void refresh()}
+          onToggleFavorite={() => {
+            if (selectedStation) toggleFavorite(selectedStation.id);
+          }}
         />
 
         {state === "locating" ? (
@@ -57,6 +64,13 @@ export default function Home() {
         ) : null}
 
         {state === "ready" && arrivals ? <ArrivalBoard directions={arrivals.directions} /> : null}
+
+        <Favorites
+          favoriteIds={favoriteIds}
+          selectedStationId={selectedStation?.id ?? null}
+          onSelect={(stationId) => void selectStation(stationId)}
+          onRemove={removeFavorite}
+        />
 
         <NearbyStations
           stations={nearbyStations}
